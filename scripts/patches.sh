@@ -289,7 +289,7 @@ int path_umount(struct path *path, int flags)
 
 	/* we mustn't call path_put() as that would clear mnt_expiry_mark */
 	dput(path->dentry);
-	mntput_noexpire(mnt);
+	mntput_no_expire(mnt);
 	return ret;
 }
 
