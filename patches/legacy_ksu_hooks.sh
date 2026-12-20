@@ -35,31 +35,10 @@ for i in "${patch_files[@]}"; do
     # fs/ changes
     ## exec.c
     fs/exec.c)
-        _sed_i '/static int do_execveat_common/i\
+        _sed_i '/return do_execveat_common(AT_FDCWD, filename, argv, envp, 0);/i\
 #ifdef CONFIG_KSU\
-extern bool ksu_execveat_hook __read_mostly;\
-extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr, void *argv,\
-			void *envp, int *flags);\
-extern int ksu_handle_execveat_sucompat(int *fd, struct filename **filename_ptr,\
-				 void *argv, void *envp, int *flags);\
+        { extern int ksu_handle_execveat(int *fd, struct filename **filename_ptr, void *argv, void *envp, int *flags); int __ksu_fd = AT_FDCWD; ksu_handle_execveat(\&__ksu_fd, \&filename, \&argv, \&envp, 0); }\
 #endif' fs/exec.c
-        if grep -q "return __do_execve_file(fd, filename, argv, envp, flags, NULL);" fs/exec.c; then
-            _sed_i '/return __do_execve_file(fd, filename, argv, envp, flags, NULL);/i\
-	#ifdef CONFIG_KSU\
-	if (unlikely(ksu_execveat_hook))\
-		ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);\
-	else\
-		ksu_handle_execveat_sucompat(&fd, &filename, &argv, &envp, &flags);\
-	#endif' fs/exec.c
-        else
-            _sed_i '/if (IS_ERR(filename))/i\
-	#ifdef CONFIG_KSU\
-	if (unlikely(ksu_execveat_hook))\
-		ksu_handle_execveat(&fd, &filename, &argv, &envp, &flags);\
-	else\
-		ksu_handle_execveat_sucompat(&fd, &filename, &argv, &envp, &flags);\
-	#endif' fs/exec.c
-        fi
         ;;
 
     ## open.c
