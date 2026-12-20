@@ -85,18 +85,6 @@ index 268c9eb..7f18156 100644
  		return error;
 @@ -378,6 +387,9 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
  
- 	if (!error)
- 		error = cp_new_stat(&stat, statbuf);
-+#ifdef CONFIG_KSU_MANUAL_HOOK
-+	ksu_handle_newfstat_ret(&fd, &statbuf);
-+#endif
- 
- 	return error;
- }
-@@ -498,6 +510,10 @@ SYSCALL_DEFINE2(lstat64, const char __user *, filename,
- 	return error;
- }
- 
 +#ifdef CONFIG_KSU_MANUAL_HOOK
 +extern void ksu_handle_fstat64_ret(unsigned long *fd, struct stat64 __user **statbuf_ptr);
 +#endif
