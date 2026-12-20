@@ -89,6 +89,10 @@ extern int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int
 
     ## stat.c
     fs/stat.c)
+        _sed_i '/error = cp_new_stat(&stat, statbuf);/a\
+#ifdef CONFIG_KSU\
+        { extern void ksu_handle_newfstat_ret(unsigned int *fd, struct stat __user **statbuf_ptr); ksu_handle_newfstat_ret(&fd, &statbuf); }\
+#endif' fs/stat.c
         if grep -q "int vfs_statx(int dfd, const char __user \*filename, int flags," fs/stat.c; then
             _sed_i '/int vfs_statx(int dfd, const char __user \*filename, int flags,/i\
 #ifdef CONFIG_KSU\
