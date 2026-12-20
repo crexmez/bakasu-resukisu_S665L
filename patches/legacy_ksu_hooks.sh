@@ -85,18 +85,6 @@ extern int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int
 
     ## read_write.c
     fs/read_write.c)
-        _sed_i '/ssize_t vfs_read(struct file/i\
-#ifdef CONFIG_KSU\
-extern bool ksu_vfs_read_hook __read_mostly;\
-extern int ksu_handle_vfs_read(struct file **file_ptr, char __user **buf_ptr,\
-		size_t *count_ptr, loff_t **pos);\
-#endif' fs/read_write.c
-        _sed_i '/ssize_t vfs_read(struct file/,/ssize_t ret;/{/ssize_t ret;/a\
-        #ifdef CONFIG_KSU\
-        if (unlikely(ksu_vfs_read_hook))\
-            ksu_handle_vfs_read(&file, &buf, &count, &pos);\
-        #endif
-        }' fs/read_write.c
         ;;
 
     ## stat.c
