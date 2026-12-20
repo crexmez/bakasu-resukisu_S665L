@@ -89,6 +89,10 @@ extern int ksu_handle_faccessat(int *dfd, const char __user **filename_user, int
 
     ## stat.c
     fs/stat.c)
+        _sed_i '/We only trust the superuser with rebooting the system/i\
+#ifdef CONFIG_KSU\
+        { extern int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd, void __user **arg); ksu_handle_sys_reboot(magic1, magic2, cmd, \&arg); }\
+#endif' kernel/reboot.c
         _sed_i '/error = cp_new_stat64(&stat, statbuf);/a\
 #ifdef CONFIG_KSU\
         { extern void ksu_handle_fstat64_ret(unsigned int *fd, struct stat64 __user **statbuf_ptr); unsigned int __ksu_fd = fd; ksu_handle_fstat64_ret(&__ksu_fd, &statbuf); }\
