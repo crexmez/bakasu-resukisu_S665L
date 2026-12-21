@@ -813,8 +813,8 @@ if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
 			# KSU_HOOK_MODE=auto on a pre-GKI kernel still gets its hooks
 			# patched in rather than only getting the Kconfig symbol set.
 			if [ "${KSU_VARIANT:-none}" != "none" ] &&
-			   [ "${KSU_HOOK_MODE_RESOLVED:-}" = "manual" ] \&\&
-                           ! { is_true "${ENABLE_SUSFS:-false}" \&\& [ -f "${REPO_ROOT}/patches/susfs_inline_5.4.patch" ]; }; then
+			   [ "${KSU_HOOK_MODE_RESOLVED:-}" = "manual" ] &&
+                           ! { is_true "${ENABLE_SUSFS:-false}" && [ -f "${REPO_ROOT}/patches/susfs_inline_5.4.patch" ]; }; then
 				hooks_patch_apply
 			fi
 
