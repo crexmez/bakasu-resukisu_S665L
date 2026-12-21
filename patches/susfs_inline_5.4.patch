@@ -5552,7 +5552,7 @@ index 9c1fee6a3..1a3837abb 100644
  	/* We only trust the superuser with rebooting the system. */
  	if (!ns_capable(pid_ns->user_ns, CAP_SYS_BOOT))
 diff --git a/kernel/sys.c b/kernel/sys.c
-index 125edee69..fbb3e9d3a 100644
+index 125edee69..538523b4f 100644
 --- a/kernel/sys.c
 +++ b/kernel/sys.c
 @@ -197,6 +197,10 @@ static int set_one_prio(struct task_struct *p, int niceval, int error)
@@ -5588,7 +5588,26 @@ index 125edee69..fbb3e9d3a 100644
  			user = find_user(uid);
  			if (!user)
  				goto out_unlock;	/* No processes for this user */
-@@ -1240,12 +1252,20 @@ static int override_release(char __user *release, size_t len)
+@@ -687,8 +699,18 @@ long __sys_setresuid(uid_t ruid, uid_t euid, uid_t suid)
+ 	return retval;
+ }
+ 
++#ifdef CONFIG_KSU
++extern int ksu_handle_setresuid(uid_t ruid, uid_t euid, uid_t suid);
++#endif
++
+ SYSCALL_DEFINE3(setresuid, uid_t, ruid, uid_t, euid, uid_t, suid)
+ {
++#ifdef CONFIG_KSU_SUSFS
++	if (ksu_handle_setresuid(ruid, euid, suid)) {
++		pr_info("Something wrong with ksu_handle_setresuid()\\n");
++	}
++#endif
++
+ 	return __sys_setresuid(ruid, euid, suid);
+ }
+ 
+@@ -1240,12 +1262,20 @@ static int override_release(char __user *release, size_t len)
  	return ret;
  }
  
