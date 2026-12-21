@@ -1482,7 +1482,7 @@ index 8ad504b53..39350c296 100644
  		start_vaddr = end;
  
 diff --git a/fs/proc_namespace.c b/fs/proc_namespace.c
-index 273ee82d8..f580e83c2 100644
+index 273ee82d8..f758541e9 100644
 --- a/fs/proc_namespace.c
 +++ b/fs/proc_namespace.c
 @@ -12,12 +12,20 @@
@@ -1506,7 +1506,7 @@ index 273ee82d8..f580e83c2 100644
  static __poll_t mounts_poll(struct file *file, poll_table *wait)
  {
  	struct seq_file *m = file->private_data;
-@@ -235,6 +243,162 @@ static int show_vfsstat(struct seq_file *m, struct vfsmount *mnt)
+@@ -235,6 +243,158 @@ static int show_vfsstat(struct seq_file *m, struct vfsmount *mnt)
  	return err;
  }
  
@@ -1541,9 +1541,7 @@ index 273ee82d8..f580e83c2 100644
 +	if (err)
 +		goto out;
 +	show_mnt_opts(m, mnt);
-+	if (sb->s_op->show_options2)
-+		err = sb->s_op->show_options2(mnt, m, mnt_path.dentry);
-+	else if (sb->s_op->show_options)
++	if (sb->s_op->show_options)
 +		err = sb->s_op->show_options(m, mnt_path.dentry);
 +	seq_puts(m, " 0 0\n");
 +out:
@@ -1608,9 +1606,7 @@ index 273ee82d8..f580e83c2 100644
 +	err = show_sb_opts(m, sb);
 +	if (err)
 +		goto out;
-+	if (sb->s_op->show_options2) {
-+		err = sb->s_op->show_options2(mnt, m, mnt->mnt_root);
-+	} else if (sb->s_op->show_options)
++	if (sb->s_op->show_options)
 +		err = sb->s_op->show_options(m, mnt->mnt_root);
 +	seq_putc(m, '\n');
 +out:
@@ -1669,7 +1665,7 @@ index 273ee82d8..f580e83c2 100644
  static int mounts_open_common(struct inode *inode, struct file *file,
  			      int (*show)(struct seq_file *, struct vfsmount *))
  {
-@@ -302,16 +466,34 @@ static int mounts_release(struct inode *inode, struct file *file)
+@@ -302,16 +462,34 @@ static int mounts_release(struct inode *inode, struct file *file)
  
  static int mounts_open(struct inode *inode, struct file *file)
  {
