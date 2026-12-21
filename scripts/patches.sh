@@ -48,6 +48,24 @@ susfs_apply() {
 
 	group "Applying SUSFS"
 
+	# Custom SUSFS (v2.x with inline hooks) for non-GKI 5.4. Replaces the
+	# susfs4ksu patch below when patches/susfs_inline_5.4.patch exists.
+	local custom_susfs="${REPO_ROOT}/patches/susfs_inline_5.4.patch"
+	if [ -f "$custom_susfs" ]; then
+		info "using custom SUSFS patch ${custom_susfs}"
+		( cd "$KERNEL_DIR" && apply_patch "$custom_susfs" 1 ) \
+			|| die "the custom SUSFS patch did not apply cleanly"
+		local csv
+		csv=$(sed -nE 's/.*SUSFS_VERSION[[:space:]]+"([^"]+)".*/\1/p' \
+			"${KERNEL_DIR}/include/linux/susfs_def.h" "${KERNEL_DIR}/include/linux/susfs.h" 2>/dev/null | head -n1)
+		export_env SUSFS_VERSION "${csv:-custom}"
+		export_env SUSFS_BRANCH_RESOLVED "custom"
+		ok "SUSFS ${csv:-?} applied from the custom patch"
+		summary "| SUSFS | \`${csv:-custom}\` (custom patch) |"
+		endgroup
+		return 0
+	fi
+
 	if [ "$branch" = "auto" ]; then
 		branch=$(susfs_branch_for "$kver")
 		[ -n "$branch" ] || die "no susfs4ksu branch is known for kernel ${kver}; set SUSFS_BRANCH explicitly.
@@ -795,7 +813,8 @@ if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
 			# KSU_HOOK_MODE=auto on a pre-GKI kernel still gets its hooks
 			# patched in rather than only getting the Kconfig symbol set.
 			if [ "${KSU_VARIANT:-none}" != "none" ] &&
-			   [ "${KSU_HOOK_MODE_RESOLVED:-}" = "manual" ]; then
+			   [ "${KSU_HOOK_MODE_RESOLVED:-}" = "manual" ] \&\&
+                           ! { is_true "${ENABLE_SUSFS:-false}" \&\& [ -f "${REPO_ROOT}/patches/susfs_inline_5.4.patch" ]; }; then
 				hooks_patch_apply
 			fi
 
