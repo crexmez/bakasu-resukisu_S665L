@@ -387,9 +387,23 @@ hooks_patch_apply() {
 	group "Applying manual syscall hooks (kernel ${kver})"
 
 	local patched=false
+	# A custom pre-patch may already supply the BakaSU manual hooks.
+	# Treat that as patched so the incompatible legacy sed fallback is skipped.
+	if grep -q ksu_handle_execveat "${KERNEL_DIR}/fs/exec.c" 2>/dev/null &&
+	   grep -q ksu_handle_sys_reboot "${KERNEL_DIR}/kernel/reboot.c" 2>/dev/null; then
+		patched=true
+		info "manual hooks already present in kernel tree (custom pre-patch)"
+	fi
+	# A custom pre-patch may already supply the BakaSU manual hooks.
+	# Treat that as patched so the incompatible legacy sed fallback is skipped.
+	if grep -q ksu_handle_execveat "${KERNEL_DIR}/fs/exec.c" 2>/dev/null &&
+	   grep -q ksu_handle_sys_reboot "${KERNEL_DIR}/kernel/reboot.c" 2>/dev/null; then
+		patched=true
+		info "manual hooks already present in kernel tree (custom pre-patch)"
+	fi
 
 	# ReSukiSU publishes scope-minimised hook patches keyed by kernel version.
-	if [ "$variant" = "resukisu" ]; then
+	if [ "$variant" = "resukisu" ] && ! $patched; then
 		local dir="${WORKSPACE}/ReSukiSU_Patches"
 		[ -d "$dir" ] || retry 3 git clone -q --depth=1 \
 			https://github.com/ReSukiSU/ReSukiSU_Patches.git "$dir" || true
